@@ -2,7 +2,9 @@ import { expect, test } from "@playwright/test";
 
 // End-to-end smoke test against the running stack. Needs P40_API_KEY (an engineer or operator key).
 const apiKey = process.env.P40_API_KEY || "";
-test.skip(!apiKey, "P40_API_KEY is not set; the end-to-end smoke test was not run");
+test.beforeAll(() => {
+  if (!apiKey) throw new Error("P40_API_KEY is required for engineer browser scenarios");
+});
 
 test("connect, run an animated fault injection, and read the knowledge base", async ({ page }) => {
   test.setTimeout(120000);

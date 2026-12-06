@@ -19,9 +19,8 @@ curl -fsS http://127.0.0.1:5240/api/v1/session -H "X-API-Key: $(grep ^P40_API_KE
 - Tests in containers: `docker compose --profile test run --rm tests` (backend) and
   `docker compose --profile test run --rm ui-tests` (frontend unit tests)
 
-> **Status of this build:** the Docker engine did not respond during verification, so
-> `docker compose` was not run. The same services were run natively (see "Local run without Docker").
-> See [docs/verification.md](docs/verification.md) for exactly what was and was not checked.
+> **Verification status:** current fixture container evidence and its limits are in
+> [docs/verification.md](docs/verification.md). The earlier native run remains historical evidence.
 
 ## Screenshots
 
@@ -169,8 +168,8 @@ Threat model and residual risks: [docs/architecture.md](docs/architecture.md#thr
 ## Status
 
 Built and verified natively as described in [docs/verification.md](docs/verification.md). Docker
-Compose was not executed in this environment. This is a learning project, not a production
-certification.
+Current fixture Compose evidence is in [docs/verification.md](docs/verification.md).
+This is a learning project, not a production certification.
 
 <!-- COMPOSE_CI:START -->
 ## Portable Compose CI
@@ -179,12 +178,12 @@ The [Compose CI workflow](.github/workflows/compose-ci.yml) runs on pull request
 pushes to `main`/`master`, and manual dispatch. It builds images, executes backend
 and frontend tests, starts a fresh fixture stack, and checks readiness, OpenAPI
 and Swagger through the UI proxy.
-Browser scenarios are not part of this project's baseline CI gate.
+This project also runs Playwright scenarios; install frontend dependencies and Chromium before running locally.
 
 Run the same checks from this project directory:
 
 ```bash
-python3 .github/scripts/compose_ci.py --project-id p40
+python3 .github/scripts/compose_ci.py --project-id p40 --browser
 ```
 
 CI generates temporary credentials from `.env.example`; it does not read or

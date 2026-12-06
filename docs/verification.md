@@ -1,5 +1,29 @@
 # Verification
 
+## Current fixture container release (2026-12-06)
+
+The isolated Compose runner passed configuration, image builds, service readiness,
+HTTP/OpenAPI/Swagger smoke checks, **116 backend, 22 frontend and 3 browser tests**,
+with no skips and successful owned-stack cleanup. Seven working README-linked
+captures were refreshed. Browser tests check 40 request outcomes, breaker-state
+evidence, actual animation progression when motion is allowed, live source and
+API content, and grading of at least seven questions. The screenshot scenario is
+mandatory and includes the comparison with retry and breaker disabled.
+
+Evidence: [`results.json`](../../../quality/ci-checks/p40-browser-release/results.json).
+Repeat from the project root:
+
+```bash
+python3 .github/scripts/compose_ci.py --project-id p40 --browser
+```
+
+This is source-fingerprinted fixture worktree evidence using temporary engineer
+credentials and databases. It is not clean-checkout reproduction, hosted Actions,
+live Azure, real upstream fault injection, verified collector delivery, sustained
+capacity or independent acceptance. Existing databases were preserved.
+
+## Historical native verification
+
 This file maps each PRD acceptance criterion and functional requirement to the test that checks it,
 then records what was run in the build environment and what was not.
 

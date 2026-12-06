@@ -2,10 +2,12 @@ import { expect, test } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 
-// Captures the documented screens into docs/screenshots. Run with P40_API_KEY and P40_SCREENSHOTS=1.
+// Captures the documented screens with an engineer process key.
 const apiKey = process.env.P40_API_KEY || "";
-const outDir = path.resolve(process.cwd(), "../docs/screenshots");
-test.skip(!apiKey || process.env.P40_SCREENSHOTS !== "1", "screenshot capture is opt-in");
+const outDir = process.env.P40_SCREENSHOT_DIR || path.resolve(process.cwd(), "../docs/screenshots");
+test.beforeAll(() => {
+  if (!apiKey) throw new Error("P40_API_KEY is required for screenshot scenarios");
+});
 
 async function connect(page: import("@playwright/test").Page) {
   await page.goto("/");
@@ -33,6 +35,8 @@ test("capture screenshots", async ({ page }) => {
   await expect(page.getByRole("list", { name: "Request outcomes" })).toBeVisible({ timeout: 15000 });
   const skipAgain = page.getByRole("button", { name: "Skip to end" });
   if (await skipAgain.isEnabled()) await skipAgain.click(); // reduced motion reveals the whole run at once
+  await expect(page.getByRole("button", { name: "Run fault injection" })).toBeEnabled();
+  await expect(page.getByRole("list", { name: "Request outcomes" }).getByRole("listitem")).toHaveCount(40);
   await page.screenshot({ path: path.join(outDir, "fault-lab-without-retry-and-breaker.png"), fullPage: true });
 
   await page.getByRole("button", { name: "Run History" }).click();
@@ -48,6 +52,13 @@ test("capture screenshots", async ({ page }) => {
   await page.screenshot({ path: path.join(outDir, "code-explained.png"), fullPage: true });
 
   await page.getByRole("button", { name: "Check My Understanding" }).click();
+  const questions = page.locator("article.question");
+  await expect(questions.nth(6)).toBeVisible();
+  const count = await questions.count();
+  expect(count).toBeGreaterThanOrEqual(7);
+  for (let index = 0; index < count; index += 1) await questions.nth(index).getByRole("button").first().click();
+  await page.getByRole("button", { name: `Check all ${count} answers` }).click();
+  await expect(page.locator(".quiz-score[role='status']")).toContainText(`/ ${count} correct`);
   await page.screenshot({ path: path.join(outDir, "check-my-understanding.png"), fullPage: true });
 
   await page.getByRole("button", { name: "API Explorer" }).click();
